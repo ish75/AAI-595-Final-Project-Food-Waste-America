@@ -1,0 +1,2 @@
+fig1: foodLossCorrelations.png
+Correlations between food loss percentages and key economic and environmental factors across meat, vegetables, fruits, and dairy, showing strong links with GDP, Food CPI, and FAFH% for vegetables and dairy, moderate mixed effects for meat, and inverse relationships for fruits with economic indicators, while precipitation shows minimal impact across categories

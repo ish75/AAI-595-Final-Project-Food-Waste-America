@@ -1,0 +1,377 @@
+Findings from new_595_Final_Project_Code.ipynb
+
+1. Dataset and setup
+
+This notebook uses an annual forecasting setup for U.S. food loss percentages across four categories:
+- Meat Loss %
+- Vegetable Loss %
+- Fruit Loss %
+- Dairy Loss %
+
+The usable modeling window is 1983-2019 because the final feature set includes Lag1, Lag2, Lag3, and Rolling3 features.
+- Training years: 1983-2000 (18 rows)
+- Test years: 2001-2019 (19 rows)
+
+The final feature set includes:
+- YearIndex
+- YoY macro features: UnemploymentRate, Precipitation, GDP per capita, Crude Price, FAFH%
+- YoY category price features: MeatPriceIndex, DairyPriceIndex, FruitPriceIndex, VegetablePriceIndex
+- Lag1, Lag2, Lag3 for all four target series
+- Rolling3 averages for all four target series
+
+Important note about difficulty:
+- Test standard deviation for Meat Loss % = 0.0208
+- Test standard deviation for Vegetable Loss % = 0.3969
+- Test standard deviation for Fruit Loss % = 1.1148
+- Test standard deviation for Dairy Loss % = 0.0804
+
+This is why Meat Loss % is especially hard. The actual series is almost flat, so even very small errors can produce strongly negative R2 values.
+
+
+2. Baseline findings
+
+The strongest baseline is the lag-1 persistence baseline, meaning "predict this year using last year's value."
+
+Lag-1 persistence baseline:
+- Meat Loss %: RMSE=0.0128, MAE=0.0102, R2=0.6022
+- Vegetable Loss %: RMSE=0.2918, MAE=0.2279, R2=0.4296
+- Fruit Loss %: RMSE=0.4759, MAE=0.3795, R2=0.8076
+- Dairy Loss %: RMSE=0.0537, MAE=0.0386, R2=0.5283
+
+Rolling 3-year baseline:
+- Meat Loss %: RMSE=0.0157, MAE=0.0124, R2=0.4000
+- Vegetable Loss %: RMSE=0.3552, MAE=0.2969, R2=0.1545
+- Fruit Loss %: RMSE=0.6155, MAE=0.4555, R2=0.6783
+- Dairy Loss %: RMSE=0.0983, MAE=0.0693, R2=-0.5789
+
+Lag-1 beat Rolling3 on all four targets.
+Improvement of Lag-1 over Rolling3:
+- Meat: RMSE better by 0.0029, MAE better by 0.0022, R2 higher by 0.2022
+- Vegetable: RMSE better by 0.0634, MAE better by 0.0690, R2 higher by 0.2751
+- Fruit: RMSE better by 0.1396, MAE better by 0.0760, R2 higher by 0.1293
+- Dairy: RMSE better by 0.0446, MAE better by 0.0307, R2 higher by 1.1072
+
+Lag-1 correlation with current target:
+- Meat Loss %: 0.9110
+- Vegetable Loss %: 0.8767
+- Fruit Loss %: 0.6412
+- Dairy Loss %: 0.9891
+
+This is one of the most important findings in the project. It shows that persistence is the dominant signal, especially for dairy and meat.
+
+
+3. Full model results table
+
+Exact printed metrics from the notebook:
+
+Lag-1 Baseline
+- Meat Loss %: RMSE=0.0128, MAE=0.0102, R2=0.6022
+- Vegetable Loss %: RMSE=0.2918, MAE=0.2279, R2=0.4296
+- Fruit Loss %: RMSE=0.4759, MAE=0.3795, R2=0.8076
+- Dairy Loss %: RMSE=0.0537, MAE=0.0386, R2=0.5283
+
+Rolling3 Baseline
+- Meat Loss %: RMSE=0.0157, MAE=0.0124, R2=0.4000
+- Vegetable Loss %: RMSE=0.3552, MAE=0.2969, R2=0.1545
+- Fruit Loss %: RMSE=0.6155, MAE=0.4555, R2=0.6783
+- Dairy Loss %: RMSE=0.0983, MAE=0.0693, R2=-0.5789
+
+Linear Delta Regression
+- Meat Loss %: RMSE=0.8717, MAE=0.7279, R2=-1854.2658
+- Vegetable Loss %: RMSE=0.5568, MAE=0.4527, R2=-1.0772
+- Fruit Loss %: RMSE=1.8712, MAE=1.5868, R2=-1.9741
+- Dairy Loss %: RMSE=0.3031, MAE=0.2781, R2=-14.0068
+
+Ridge Delta Regression
+- Meat Loss %: RMSE=0.0832, MAE=0.0781, R2=-15.9092
+- Vegetable Loss %: RMSE=0.2913, MAE=0.2347, R2=0.4314
+- Fruit Loss %: RMSE=0.5381, MAE=0.4322, R2=0.7541
+- Dairy Loss %: RMSE=0.0531, MAE=0.0429, R2=0.5398
+
+Lasso Delta Regression
+- Meat Loss %: RMSE=0.0562, MAE=0.0547, R2=-6.6980
+- Vegetable Loss %: RMSE=0.2893, MAE=0.2222, R2=0.4393
+- Fruit Loss %: RMSE=0.5515, MAE=0.4585, R2=0.7416
+- Dairy Loss %: RMSE=0.0490, MAE=0.0362, R2=0.6074
+
+ElasticNet Delta Regression
+- Meat Loss %: RMSE=0.0562, MAE=0.0547, R2=-6.6980
+- Vegetable Loss %: RMSE=0.2893, MAE=0.2222, R2=0.4393
+- Fruit Loss %: RMSE=0.5573, MAE=0.4343, R2=0.7362
+- Dairy Loss %: RMSE=0.0527, MAE=0.0417, R2=0.5469
+
+Decision Tree Delta Regression
+- Meat Loss %: RMSE=0.0920, MAE=0.0726, R2=-19.6799
+- Vegetable Loss %: RMSE=0.4064, MAE=0.2923, R2=-0.1068
+- Fruit Loss %: RMSE=1.5929, MAE=1.3490, R2=-1.1553
+- Dairy Loss %: RMSE=0.0921, MAE=0.0736, R2=-0.3862
+
+Random Forest Delta Regression
+- Meat Loss %: RMSE=0.0287, MAE=0.0241, R2=-1.0176
+- Vegetable Loss %: RMSE=0.3171, MAE=0.2247, R2=0.3261
+- Fruit Loss %: RMSE=0.7553, MAE=0.6131, R2=0.5154
+- Dairy Loss %: RMSE=0.0637, MAE=0.0503, R2=0.3361
+
+XGBoost Delta Regression
+- Meat Loss %: RMSE=0.0353, MAE=0.0301, R2=-2.0445
+- Vegetable Loss %: RMSE=0.3217, MAE=0.2416, R2=0.3067
+- Fruit Loss %: RMSE=1.2155, MAE=1.1347, R2=-0.2549
+- Dairy Loss %: RMSE=0.0714, MAE=0.0550, R2=0.1660
+
+Neural Network Delta Regression
+- Meat Loss %: RMSE=0.3449, MAE=0.2699, R2=-289.4233
+- Vegetable Loss %: RMSE=0.8756, MAE=0.6174, R2=-4.1374
+- Fruit Loss %: RMSE=0.9982, MAE=0.7605, R2=0.1536
+- Dairy Loss %: RMSE=0.3240, MAE=0.2617, R2=-16.1541
+
+
+4. Best models by target
+
+Best overall result by target, including baselines:
+- Meat Loss %: Lag-1 Baseline, R2=0.6022, MAE=0.0102
+- Vegetable Loss %: Lasso / ElasticNet, R2=0.4393, MAE=0.2222
+- Fruit Loss %: Lag-1 Baseline, R2=0.8076, MAE=0.3795
+- Dairy Loss %: Lasso Delta Regression, R2=0.6074, MAE=0.0362
+
+Best trained model only:
+- Meat Loss %: Random Forest by RMSE/MAE among trained models, but still R2=-1.0176
+- Vegetable Loss %: Lasso / ElasticNet, R2=0.4393
+- Fruit Loss %: Ridge, R2=0.7541
+- Dairy Loss %: Lasso, R2=0.6074
+
+Main interpretation:
+- Vegetables and dairy benefited the most from the new delta + category-price setup.
+- Fruit was still best handled by the lag-1 baseline.
+- Meat remained the hardest target even when the absolute errors were not that large.
+
+
+5. Cross-validation instability
+
+The notebook uses time-series cross-validation for ridge-on-delta forecasting.
+
+Fold-by-fold CV R2 scores:
+
+Meat Loss %
+- Fold scores: [-5.383, -10.976, -6.001, -5.269]
+- Mean R2: -6.9072
+- Std R2: 2.3657
+- Mean MAE: 0.1372
+
+Vegetable Loss %
+- Fold scores: [-2.316, -0.066, 0.491, 0.064]
+- Mean R2: -0.4569
+- Std R2: 1.0929
+- Mean MAE: 0.2497
+
+Fruit Loss %
+- Fold scores: [-1.012, 0.161, 0.106, -0.006]
+- Mean R2: -0.1875
+- Std R2: 0.4797
+- Mean MAE: 1.0276
+
+Dairy Loss %
+- Fold scores: [-0.618, -0.049, -0.628, -1.157]
+- Mean R2: -0.6131
+- Std R2: 0.3917
+- Mean MAE: 0.0461
+
+Interpretation:
+- Meat is by far the most unstable.
+- Vegetables and fruit have some folds with positive R2, but not consistently.
+- Even when holdout performance looks decent, the CV results show that the models are still fragile because the dataset is small.
+
+
+6. What the regularized models actually selected
+
+LassoCV best alpha:
+- Meat Loss %: 100.0
+- Vegetable Loss %: 100.0
+- Fruit Loss %: 100.0
+- Dairy Loss %: 100.0
+
+Lasso nonzero coefficients:
+- Meat Loss %: none
+- Vegetable Loss %: none
+- Fruit Loss %: none
+- Dairy Loss %: none
+
+Interpretation:
+- Lasso zeroed out all features for every target.
+- This means Lasso effectively collapsed to an intercept-only delta model.
+- In practice, it predicts a nearly constant annual adjustment on top of the lag-1 reconstruction.
+- This is why Lasso can still do reasonably well on vegetable and dairy even though no explicit features survived.
+
+ElasticNet best settings:
+- Meat Loss %: alpha=100.0, l1_ratio=0.10
+- Vegetable Loss %: alpha=100.0, l1_ratio=0.10
+- Fruit Loss %: alpha=1.0, l1_ratio=0.30
+- Dairy Loss %: alpha=0.1, l1_ratio=0.10
+
+ElasticNet nonzero coefficients:
+
+Meat Loss %
+- none
+
+Vegetable Loss %
+- none
+
+Fruit Loss %
+- Precipitation YoY: 0.132584
+- VegetablePriceIndex YoY: 0.095486
+- Fruit Loss % Lag1: -0.230316
+
+Dairy Loss %
+- FAFH% YoY: 0.001907
+- VegetablePriceIndex YoY: 0.007095
+- Fruit Loss % Lag1: -0.014771
+
+Interpretation:
+- ElasticNet and Lasso are effectively the same for Meat and Vegetable because both shrank all explicit feature coefficients to zero.
+- For Fruit and Dairy, ElasticNet kept a very small set of features.
+- Fruit Loss % Lag1 survived for both Fruit and Dairy, which means one cross-category lag signal did show up in the final model.
+
+
+7. Ridge coefficient story
+
+Best Ridge alpha:
+- 100.0
+
+Largest absolute Ridge coefficients by target:
+
+Meat Loss %
+- Meat Loss % Lag2: -0.010095
+- Meat Loss % Rolling3: -0.008575
+- Meat Loss % Lag3: -0.008341
+- Precipitation YoY: -0.007839
+- GDP per capita YoY: -0.007176
+- Meat Loss % Lag1: -0.006002
+- Dairy Loss % Lag3: -0.005831
+- Dairy Loss % Rolling3: -0.005538
+- MeatPriceIndex YoY: 0.005349
+- Dairy Loss % Lag1: -0.005301
+
+Vegetable Loss %
+- VegetablePriceIndex YoY: 0.034654
+- Precipitation YoY: 0.022036
+- Vegetable Loss % Lag1: -0.019292
+- UnemploymentRate YoY: -0.015849
+- Crude Price YoY: 0.011367
+- MeatPriceIndex YoY: 0.010484
+- Vegetable Loss % Rolling3: -0.008090
+- FAFH% YoY: -0.007752
+- Fruit Loss % Lag1: -0.006448
+- Meat Loss % Lag2: 0.006374
+
+Fruit Loss %
+- Fruit Loss % Lag1: -0.096204
+- Precipitation YoY: 0.081824
+- VegetablePriceIndex YoY: 0.077497
+- MeatPriceIndex YoY: 0.047560
+- FruitPriceIndex YoY: -0.043795
+- Fruit Loss % Rolling3: -0.037356
+- UnemploymentRate YoY: -0.027492
+- Fruit Loss % Lag2: 0.015006
+- Dairy Loss % Lag3: -0.013489
+- Meat Loss % Lag3: 0.012897
+
+Dairy Loss %
+- Fruit Loss % Lag1: -0.003444
+- VegetablePriceIndex YoY: 0.003035
+- FAFH% YoY: 0.002000
+- Precipitation YoY: 0.001516
+- FruitPriceIndex YoY: -0.001470
+- Fruit Loss % Rolling3: -0.001255
+- UnemploymentRate YoY: -0.001015
+- Meat Loss % Lag1: 0.000862
+- Fruit Loss % Lag2: 0.000832
+- YearIndex: 0.000770
+
+Interpretation:
+- Ridge spreads weight across many correlated signals instead of fully zeroing them out.
+- Category-specific price features matter most clearly for Vegetable and Fruit.
+- Cross-category lags do appear in Ridge, especially Dairy lag terms in the Meat model and Fruit lag terms in the Dairy model.
+- For Fruit, the strongest single signal is still Fruit Loss % Lag1.
+
+
+8. Answers to the main confirmation questions
+
+Did Decision Tree and XGBoost also produce negative R2 for Meat?
+- Yes.
+- Decision Tree Meat R2 = -19.6799
+- XGBoost Meat R2 = -2.0445
+- Random Forest Meat R2 = -1.0176
+- Ridge Meat R2 = -15.9092
+- Lasso Meat R2 = -6.6980
+- ElasticNet Meat R2 = -6.6980
+- Neural Network Meat R2 = -289.4233
+- Only the Lag-1 and Rolling3 baselines produced positive Meat R2.
+
+Did delta forecasting clearly help versus direct level prediction?
+- Within this notebook, there is no strict side-by-side ablation where the same exact final features are tested both as direct-level and delta targets.
+- However, the older notebook used a direct level-prediction approach and performed much worse overall.
+- For example, in the original notebook:
+  - XGBoost Meat R2 was about -286.2237
+  - XGBoost Dairy R2 was about -5.2515
+  - Decision Tree Fruit R2 was about -0.2865
+  - Neural Network results were extremely poor across all targets
+- So the project evidence strongly suggests that the time-series delta framing was a major improvement, even though this notebook does not include a fully controlled ablation.
+
+Did cross-category lag features matter?
+- Yes, but only in some models.
+- Ridge shows cross-category lag weights, such as Dairy Loss % lags affecting Meat and Fruit Loss % lags affecting Dairy.
+- ElasticNet kept Fruit Loss % Lag1 in both the Fruit and Dairy models.
+- Lasso kept no explicit lag features at all.
+
+Were 2008 or COVID years major outliers?
+- COVID years were not included. The notebook ends at 2019.
+- 2008 was not a universal outlier across all targets.
+- It shows up as a moderate Dairy residual year, but not as the dominant outlier for the other series.
+
+
+9. Largest residual years for the best model on each target
+
+Meat Loss % | best model = Lag-1 Baseline
+- 2015: actual=49.6221, predicted=49.5893, abs error=0.0328
+- 2003: actual=49.5876, predicted=49.5692, abs error=0.0184
+- 2004: actual=49.5701, predicted=49.5876, abs error=0.0175
+- 2013: actual=49.5836, predicted=49.5666, abs error=0.0170
+- 2007: actual=49.5635, predicted=49.5490, abs error=0.0145
+
+Vegetable Loss % | best model = Lasso Delta Regression
+- 2015: actual=57.2016, predicted=58.0677, abs error=0.8661
+- 2007: actual=57.5400, predicted=57.1026, abs error=0.4374
+- 2011: actual=57.6900, predicted=57.3591, abs error=0.3309
+- 2016: actual=56.9494, predicted=57.2722, abs error=0.3228
+- 2010: actual=57.2885, predicted=57.5693, abs error=0.2808
+
+Fruit Loss % | best model = Lag-1 Baseline
+- 2011: actual=52.9192, predicted=51.8333, abs error=1.0859
+- 2016: actual=54.0444, predicted=53.2112, abs error=0.8332
+- 2018: actual=53.6695, predicted=54.4017, abs error=0.7323
+- 2010: actual=51.8333, predicted=51.2346, abs error=0.5987
+- 2007: actual=50.7688, predicted=51.3631, abs error=0.5944
+
+Dairy Loss % | best model = Lasso Delta Regression
+- 2002: actual=31.1846, predicted=31.0488, abs error=0.1358
+- 2006: actual=31.2734, predicted=31.3458, abs error=0.0724
+- 2003: actual=31.2820, predicted=31.2121, abs error=0.0699
+- 2007: actual=31.2357, predicted=31.3009, abs error=0.0652
+- 2008: actual=31.2013, predicted=31.2632, abs error=0.0619
+
+Interpretation:
+- 2015 stands out for Meat and especially for Vegetables.
+- 2011 and 2016 are important outlier years for Fruit.
+- 2008 is only a moderate Dairy outlier, not a dominant project-wide shock year.
+
+
+10. Main discussion points for the paper
+
+The strongest overall conclusion is that the final notebook did not uncover one universally superior machine learning model. Instead, it showed that:
+- persistence is the dominant signal in the data
+- lag-1 is an extremely strong benchmark
+- category-specific price features improve interpretability and help some trained models
+- regularized linear models are the most reliable trained models for this dataset
+- flexible models like neural networks are too unstable for this sample size
+- Meat Loss % is difficult mainly because the series is so flat that R2 becomes extremely harsh even when MAE and RMSE are not very large
+
+This means one of the most sophisticated findings in the project is not just "which model wins," but why some models still get negative R2 even when they are making small absolute errors. That is especially important to explain in the Discussion section of the paper.

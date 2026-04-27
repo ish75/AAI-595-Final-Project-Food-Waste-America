@@ -1,0 +1,24 @@
+category,workbook,series_id,item_name,selection_reason
+Meat,meatCost.xlsx,APU0000703111,"Ground chuck, 100% beef, per lb.",Mapped series with long coverage and good category fit for annual composite
+Meat,meatCost.xlsx,APU0000703112,"Ground beef, 100% beef, per lb.",Mapped series with long coverage and good category fit for annual composite
+Meat,meatCost.xlsx,APU0000703113,"Ground beef, lean and extra lean, per lb.",Mapped series with long coverage and good category fit for annual composite
+Meat,meatCost.xlsx,APU0000704111,"Bacon, sliced, per lb.",Mapped series with long coverage and good category fit for annual composite
+Meat,meatCost.xlsx,APU0000704211,"Chops, center cut, bone-in, per lb.",Mapped series with long coverage and good category fit for annual composite
+Meat,meatCost.xlsx,APU0000705121,"Bologna, all beef or mixed meat, per lb.",Mapped series with long coverage and good category fit for annual composite
+Dairy,dairyCost.xlsx,APU0000709112,"Milk, fresh, whole, fortified, per gal",Mapped series with long coverage and good category fit for annual composite
+Dairy,dairyCost.xlsx,APU0000710211,"American processed cheese, per lb.",Mapped series with long coverage and good category fit for annual composite
+Dairy,dairyCost.xlsx,APU0000710212,"Cheddar cheese, natural, per lb.",Mapped series with long coverage and good category fit for annual composite
+Dairy,dairyCost.xlsx,APU0000710411,"Ice cream, prepackaged, bulk, regular, per 1/2 gal",Mapped series with long coverage and good category fit for annual composite
+Fruit,fruitCost.xlsx,APU0000711111,"Apples, Red Delicious, per lb.",Mapped series with long coverage and good category fit for annual composite
+Fruit,fruitCost.xlsx,APU0000711211,"Bananas, per lb.",Mapped series with long coverage and good category fit for annual composite
+Fruit,fruitCost.xlsx,APU0000711311,"Oranges, Navel, per lb.",Mapped series with long coverage and good category fit for annual composite
+Fruit,fruitCost.xlsx,APU0000711411,"Grapefruit, per lb.",Mapped series with long coverage and good category fit for annual composite
+Fruit,fruitCost.xlsx,APU0000711412,"Lemons, per lb.",Mapped series with long coverage and good category fit for annual composite
+Fruit,fruitCost.xlsx,APU0000711415,"Strawberries, dry pint, per 12 oz.",Mapped series with long coverage and good category fit for annual composite
+Fruit,fruitCost.xlsx,APU0000711417,"Grapes, Thompson Seedless, per lb.",Mapped series with long coverage and good category fit for annual composite
+Vegetable,vegCost.xlsx,APU0000712112,"Potatoes, white, per lb.",Mapped series with long coverage and good category fit for annual composite
+Vegetable,vegCost.xlsx,APU0000712211,"Lettuce, iceberg, per lb.",Mapped series with long coverage and good category fit for annual composite
+Vegetable,vegCost.xlsx,APU0000712311,"Tomatoes, field grown, per lb.",Mapped series with long coverage and good category fit for annual composite
+Vegetable,vegCost.xlsx,APU0000712401,"Cabbage, per lb.",Mapped series with long coverage and good category fit for annual composite
+Vegetable,vegCost.xlsx,APU0000712406,"Peppers, sweet, per lb.",Mapped series with long coverage and good category fit for annual composite
+Vegetable,vegCost.xlsx,APU0000712412,"Broccoli, per lb.",Mapped series with long coverage and good category fit for annual composite
